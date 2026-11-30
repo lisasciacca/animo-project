@@ -1,120 +1,206 @@
 import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import useLocalStorage from './hooks/useLocalStorage'
+import NavHeader from './components/NavHeader'
+import Footer from './components/Footer'
+import SquadTable from './components/SquadTable'
+import HomePage from './pages/HomePage'
+import ComparePage from './pages/ComparePage'
+import RaidPage from './pages/RaidPage'
+import { createDefaultSquad, createEmptySquad, resolveSquad } from './utils/squad'
 import './App.css'
 
+function createAllSquads(entries) {
+  return {
+    page2: createDefaultSquad(entries),
+    page3A: createDefaultSquad(entries),
+    page3B: createDefaultSquad(entries),
+    page4Active: createDefaultSquad(entries),
+  }
+}
+
+function createEmptySquads() {
+  return {
+    page2: createEmptySquad(),
+    page3A: createEmptySquad(),
+    page3B: createEmptySquad(),
+    page4Active: createEmptySquad(),
+  }
+}
+
+// Chiavi usate nel localStorage
+const STORAGE_KEYS = {
+  entries: 'aniimo-entries',
+  squads: 'aniimo-squads',
+  savedComps: 'aniimo-saved-comps',
+  editingIndex: 'aniimo-editing-index',
+}
+
 function App() {
-  const [count, setCount] = useState(0)
+  const [currentPage, setCurrentPage] = useState('page-1')
+  // Questi stati vengono salvati nel browser e ritrovati al prossimo avvio
+  const [entries, setEntries] = useLocalStorage(STORAGE_KEYS.entries, [])
+  const [squads, setSquads] = useLocalStorage(STORAGE_KEYS.squads, createEmptySquads)
+  const [savedComps, setSavedComps] = useLocalStorage(STORAGE_KEYS.savedComps, [])
+  const [editingIndex, setEditingIndex] = useLocalStorage(STORAGE_KEYS.editingIndex, null)
+
+  // Caricamento del JSON: imposta le squadre di default
+  function handleLoad(data) {
+    setEntries(data)
+    setSquads(createAllSquads(data))
+  }
+
+  // Aggiunge un nuovo Aniimo o sostituisce quello con lo stesso id
+  // Dopo una modifica al database, aggiorna squadre e team salvati che usavano
+  // un Aniimo (o una skill) che non esiste più
+  function syncSquadsWith(newEntries) {
+    setSquads((prev) => {
+      const updated = {}
+      Object.keys(prev).forEach((key) => {
+        updated[key] = resolveSquad(prev[key], newEntries)
+      })
+      return updated
+    })
+    setSavedComps((prev) => prev.map((comp) => resolveSquad(comp, newEntries)))
+  }
+
+  function handleSaveEntry(entry) {
+    const exists = entries.some((e) => e.id === entry.id)
+    const newEntries = exists
+      ? entries.map((e) => (e.id === entry.id ? entry : e))
+      : [...entries, entry]
+    setEntries(newEntries)
+    if (entries.length === 0) {
+      // Primo Aniimo creato: riempie le squadre vuote
+      setSquads(createAllSquads(newEntries))
+    } else {
+      syncSquadsWith(newEntries)
+    }
+  }
+
+  function handleDeleteEntry(id) {
+    const newEntries = entries.filter((e) => e.id !== id)
+    setEntries(newEntries)
+    syncSquadsWith(newEntries)
+  }
+
+  // Cancella tutto: dati salvati nel browser e stato del sito
+  function handleClearData() {
+    if (!confirm('Delete the saved database and all saved teams?')) return
+    Object.values(STORAGE_KEYS).forEach((key) => localStorage.removeItem(key))
+    setEntries([])
+    setSquads(createEmptySquads())
+    setSavedComps([])
+    setEditingIndex(null)
+  }
+
+  // Sostituisce uno slot di una squadra senza modificare lo stato esistente
+  function handleSlotChange(squadKey, slotIndex, newSlot) {
+    setSquads((prev) => ({
+      ...prev,
+      [squadKey]: prev[squadKey].map((slot, i) => (i === slotIndex ? newSlot : slot)),
+    }))
+  }
+
+  // Raid builder: salva (o aggiorna) la composizione attiva
+  function handleConfirmRaid() {
+    const savedCopy = squads.page4Active
+
+    if (editingIndex !== null) {
+      setSavedComps((prev) => prev.map((comp, i) => (i === editingIndex ? savedCopy : comp)))
+      setEditingIndex(null)
+    } else {
+      if (savedComps.length >= 4) return
+      setSavedComps((prev) => [...prev, savedCopy])
+    }
+
+    setSquads((prev) => ({ ...prev, page4Active: createDefaultSquad(entries) }))
+  }
+
+  function handleEditRaid(index) {
+    if (!savedComps[index]) return
+    setEditingIndex(index)
+    setSquads((prev) => ({ ...prev, page4Active: savedComps[index] }))
+  }
+
+  // Esce dalla modifica senza salvare e riporta il builder alla squadra di default
+  function resetRaidBuilder() {
+    setEditingIndex(null)
+    setSquads((prev) => ({ ...prev, page4Active: createDefaultSquad(entries) }))
+  }
+
+  // Sostituisce un team salvato con la squadra presente nel builder
+  function handleReplaceRaid(index) {
+    if (!savedComps[index] || editingIndex !== null) return
+    if (!confirm(`Replace team ${index + 1} with the squad in the builder?`)) return
+    setSavedComps((prev) => prev.map((comp, i) => (i === index ? squads.page4Active : comp)))
+    resetRaidBuilder()
+  }
+
+  // Elimina un team salvato: i team successivi salgono di una posizione
+  function handleDeleteRaid(index) {
+    if (!savedComps[index]) return
+    if (!confirm(`Delete team ${index + 1}?`)) return
+    setSavedComps((prev) => prev.filter((_, i) => i !== index))
+
+    if (editingIndex === index) {
+      // Era il team in modifica: il builder torna vuoto
+      resetRaidBuilder()
+    } else if (editingIndex !== null && editingIndex > index) {
+      // Il team in modifica è salito di una posizione
+      setEditingIndex(editingIndex - 1)
+    }
+  }
 
   return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+      <NavHeader currentPage={currentPage} onNavigate={setCurrentPage} />
 
-      <div className="ticks"></div>
+      <main className="page-content">
+        {currentPage === 'page-1' && (
+          <HomePage
+            entries={entries}
+            savedCompsCount={savedComps.length}
+            onLoad={handleLoad}
+            onSaveEntry={handleSaveEntry}
+            onDeleteEntry={handleDeleteEntry}
+            onClear={handleClearData}
+          />
+        )}
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+        {currentPage === 'page-2' && (
+          <SquadTable
+            squad={squads.page2}
+            entries={entries}
+            onSlotChange={(i, slot) => handleSlotChange('page2', i, slot)}
+          />
+        )}
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+        {currentPage === 'page-3' && (
+          <ComparePage
+            squadA={squads.page3A}
+            squadB={squads.page3B}
+            entries={entries}
+            onSlotChange={handleSlotChange}
+          />
+        )}
+
+        {currentPage === 'page-4' && (
+          <RaidPage
+            activeSquad={squads.page4Active}
+            savedComps={savedComps}
+            editingIndex={editingIndex}
+            entries={entries}
+            onSlotChange={handleSlotChange}
+            onConfirm={handleConfirmRaid}
+            onCancelEdit={resetRaidBuilder}
+            onEdit={handleEditRaid}
+            onReplace={handleReplaceRaid}
+            onDelete={handleDeleteRaid}
+          />
+        )}
+      </main>
+
+      <Footer />
     </>
   )
 }
