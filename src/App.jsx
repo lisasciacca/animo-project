@@ -9,6 +9,16 @@ import RaidPage from './pages/RaidPage'
 import { createDefaultSquad, createEmptySquad, resolveSquad } from './utils/squad'
 import './App.css'
 
+// =============================================================================
+// App.jsx – componente principale
+// -----------------------------------------------------------------------------
+// Contiene lo stato principale del sito (database, squadre, team del Raid),
+// le funzioni che lo modificano e la scelta della pagina da mostrare.
+// I componenti figli ricevono i dati e le funzioni tramite props.
+// =============================================================================
+
+// Crea le 4 squadre del sito con i primi Aniimo del database:
+// page2 = pagina Squad, page3A e page3B = pagina Compare, page4Active = builder del Raid
 function createAllSquads(entries) {
   return {
     page2: createDefaultSquad(entries),
@@ -18,6 +28,7 @@ function createAllSquads(entries) {
   }
 }
 
+// Le stesse 4 squadre, ma vuote (database ancora vuoto)
 function createEmptySquads() {
   return {
     page2: createEmptySquad(),
@@ -36,12 +47,19 @@ const STORAGE_KEYS = {
 }
 
 function App() {
+  // Pagina aperta (gli id sono in pagesConfig.js). Non viene salvata:
+  // il sito riparte sempre dalla pagina Database.
   const [currentPage, setCurrentPage] = useState('page-1')
   // Questi stati vengono salvati nel browser e ritrovati al prossimo avvio
   const [entries, setEntries] = useLocalStorage(STORAGE_KEYS.entries, [])
   const [squads, setSquads] = useLocalStorage(STORAGE_KEYS.squads, createEmptySquads)
   const [savedComps, setSavedComps] = useLocalStorage(STORAGE_KEYS.savedComps, [])
+  // Posizione del team del Raid in modifica, oppure null
   const [editingIndex, setEditingIndex] = useLocalStorage(STORAGE_KEYS.editingIndex, null)
+
+  // ---------------------------------------------------------------------------
+  // Database
+  // ---------------------------------------------------------------------------
 
   // Caricamento del JSON: imposta le squadre di default
   function handleLoad(data) {
@@ -49,10 +67,10 @@ function App() {
     setSquads(createAllSquads(data))
   }
 
-  // Aggiunge un nuovo Aniimo o sostituisce quello con lo stesso id
   // Dopo una modifica al database, aggiorna squadre e team salvati che usavano
   // un Aniimo (o una skill) che non esiste più
   function syncSquadsWith(newEntries) {
+    // squads è un oggetto con 4 squadre: Object.keys le scorre una per una
     setSquads((prev) => {
       const updated = {}
       Object.keys(prev).forEach((key) => {
@@ -63,8 +81,10 @@ function App() {
     setSavedComps((prev) => prev.map((comp) => resolveSquad(comp, newEntries)))
   }
 
+  // Aggiunge un nuovo Aniimo o sostituisce quello con lo stesso id
   function handleSaveEntry(entry) {
     const exists = entries.some((e) => e.id === entry.id)
+    // map sostituisce l'Aniimo modificato; lo spread [...entries, entry] lo aggiunge in fondo
     const newEntries = exists
       ? entries.map((e) => (e.id === entry.id ? entry : e))
       : [...entries, entry]
@@ -77,6 +97,7 @@ function App() {
     }
   }
 
+  // Elimina un Aniimo (filter tiene tutti gli altri) e aggiorna le squadre che lo usavano
   function handleDeleteEntry(id) {
     const newEntries = entries.filter((e) => e.id !== id)
     setEntries(newEntries)
@@ -93,7 +114,13 @@ function App() {
     setEditingIndex(null)
   }
 
-  // Sostituisce uno slot di una squadra senza modificare lo stato esistente
+  // ---------------------------------------------------------------------------
+  // Squadre
+  // ---------------------------------------------------------------------------
+
+  // Sostituisce uno slot di una squadra senza modificare lo stato esistente.
+  // squadKey indica la squadra ('page2', 'page3A', 'page3B' o 'page4Active'),
+  // slotIndex la posizione dello slot, newSlot il nuovo contenuto.
   function handleSlotChange(squadKey, slotIndex, newSlot) {
     setSquads((prev) => ({
       ...prev,
@@ -101,21 +128,29 @@ function App() {
     }))
   }
 
+  // ---------------------------------------------------------------------------
+  // Raid
+  // ---------------------------------------------------------------------------
+
   // Raid builder: salva (o aggiorna) la composizione attiva
   function handleConfirmRaid() {
     const savedCopy = squads.page4Active
 
     if (editingIndex !== null) {
+      // Si stava modificando un team: lo si sostituisce con il builder
       setSavedComps((prev) => prev.map((comp, i) => (i === editingIndex ? savedCopy : comp)))
       setEditingIndex(null)
     } else {
+      // Nuovo team: si aggiunge in fondo, al massimo 4
       if (savedComps.length >= 4) return
       setSavedComps((prev) => [...prev, savedCopy])
     }
 
+    // Il builder torna alla squadra di default
     setSquads((prev) => ({ ...prev, page4Active: createDefaultSquad(entries) }))
   }
 
+  // Apre un team salvato nel builder per modificarlo
   function handleEditRaid(index) {
     if (!savedComps[index]) return
     setEditingIndex(index)
@@ -130,6 +165,7 @@ function App() {
 
   // Sostituisce un team salvato con la squadra presente nel builder
   function handleReplaceRaid(index) {
+    // Non si può sostituire uno spazio vuoto né farlo durante una modifica
     if (!savedComps[index] || editingIndex !== null) return
     if (!confirm(`Replace team ${index + 1} with the squad in the builder?`)) return
     setSavedComps((prev) => prev.map((comp, i) => (i === index ? squads.page4Active : comp)))
@@ -151,11 +187,16 @@ function App() {
     }
   }
 
+  // ---------------------------------------------------------------------------
+  // Interfaccia: header, pagina aperta e footer.
+  // Con "condizione && <Componente />" React mostra solo la pagina scelta.
+  // ---------------------------------------------------------------------------
   return (
     <>
       <NavHeader currentPage={currentPage} onNavigate={setCurrentPage} />
 
       <main className="page-content">
+        {/* Pagina Database */}
         {currentPage === 'page-1' && (
           <HomePage
             entries={entries}
@@ -167,6 +208,7 @@ function App() {
           />
         )}
 
+        {/* Pagina Squad: una sola tabella, non serve un componente pagina */}
         {currentPage === 'page-2' && (
           <SquadTable
             squad={squads.page2}
@@ -175,6 +217,7 @@ function App() {
           />
         )}
 
+        {/* Pagina Compare */}
         {currentPage === 'page-3' && (
           <ComparePage
             squadA={squads.page3A}
@@ -184,6 +227,7 @@ function App() {
           />
         )}
 
+        {/* Pagina Raid */}
         {currentPage === 'page-4' && (
           <RaidPage
             activeSquad={squads.page4Active}

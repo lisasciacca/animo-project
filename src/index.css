@@ -1,24 +1,34 @@
+/* =============================================================================
+   index.css – variabili e stile di base
+   -----------------------------------------------------------------------------
+   Caricato da main.jsx, vale per tutto il sito.
+   ============================================================================= */
+
+/* Variabili CSS (custom properties): definite una volta in :root e usate
+   ovunque con var(--nome). Per cambiare un colore in tutto il sito basta
+   modificarlo qui. */
 :root {
   /* Colori */
-  --bg-color: #0f172a;
-  --card-bg: #1e293b;
-  --card-bg-soft: #172033;
-  --border-color: #334155;
-  --border-soft: #26324a;
-  --text-main: #f8fafc;
-  --text-muted: #94a3b8;
-  --accent: #6366f1;
-  --accent-hover: #4f46e5;
-  --accent-soft: rgba(99, 102, 241, 0.18);
-  --accent-text: #c7d2fe;
-  --danger-soft: rgba(239, 68, 68, 0.14);
-  --danger-text: #f87171;
+  --bg-color: #0f172a; /* sfondo della pagina (blu notte) */
+  --card-bg: #1e293b; /* sfondo di schede e tabelle */
+  --card-bg-soft: #172033; /* sfondo più scuro (intestazioni delle tabelle) */
+  --border-color: #334155; /* bordi di campi e separatori */
+  --border-soft: #26324a; /* bordi leggeri di schede e righe */
+  --text-main: #f8fafc; /* testo principale */
+  --text-muted: #94a3b8; /* testo secondario */
+  --accent: #6366f1; /* colore d'accento (indaco) */
+  --accent-hover: #4f46e5; /* accento al passaggio del mouse */
+  --accent-soft: rgba(99, 102, 241, 0.18); /* accento trasparente (pagina attiva) */
+  --accent-text: #c7d2fe; /* testo su sfondo d'accento */
+  --danger-soft: rgba(239, 68, 68, 0.14); /* sfondo delle azioni di eliminazione */
+  --danger-text: #f87171; /* testo delle azioni di eliminazione */
 
   /* Forme */
-  --radius: 8px;
-  --radius-card: 12px;
+  --radius: 8px; /* angoli di pulsanti e campi */
+  --radius-card: 12px; /* angoli di schede e tabelle */
 }
 
+/* Stile di base della pagina; antialiased rende i testi più nitidi su sfondo scuro */
 body {
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   margin: 0;
@@ -27,6 +37,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Pulsanti e campi non ereditano il font in automatico: glielo si assegna qui */
 button,
 input,
 select,
@@ -34,7 +45,9 @@ textarea {
   font-family: inherit;
 }
 
-/* Il footer resta in fondo anche quando la pagina ha poco contenuto */
+/* #root è il div in cui React mostra l'app (vedi index.html).
+   Come colonna alta almeno quanto la finestra (100vh), il footer resta in fondo
+   anche quando la pagina ha poco contenuto */
 #root {
   display: flex;
   flex-direction: column;

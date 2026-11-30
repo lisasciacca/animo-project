@@ -1,3 +1,12 @@
+/* =============================================================================
+   App.css – stile dei componenti
+   -----------------------------------------------------------------------------
+   Le variabili (colori, raggi degli angoli) sono definite in index.css.
+   Il file è diviso in sezioni: Header, Pagina, Footer, Testi e utilità, Card,
+   Pulsanti, Campi, Tabelle, Badge, Database, Finestra modale, Form,
+   Compare e Raid, Responsive.
+   ============================================================================= */
+
 /* ===== Header ===== */
 /* Resta in alto quando si scorre la pagina */
 .site-header {
@@ -15,6 +24,7 @@
   color: var(--text-main);
 }
 
+/* Riga dell'header: titolo a sinistra, navigazione a destra */
 .header-bar {
   display: flex;
   align-items: center;
@@ -23,6 +33,7 @@
   padding: 10px 20px;
 }
 
+/* Nome del sito; nowrap impedisce che vada a capo */
 .site-title {
   margin: 0;
   font-size: 16px;
@@ -30,11 +41,13 @@
   white-space: nowrap;
 }
 
+/* Contenitore dei link alle pagine */
 .site-nav {
   display: flex;
   gap: 6px;
 }
 
+/* Link di navigazione: pulsanti trasparenti con icona e testo */
 .nav-link {
   display: flex;
   align-items: center;
@@ -51,22 +64,26 @@
   transition: background 0.2s, color 0.2s;
 }
 
+/* Al passaggio del mouse il testo si schiarisce e compare uno sfondo leggero */
 .nav-link:hover {
   color: var(--text-main);
   background-color: rgba(148, 163, 184, 0.1);
 }
 
+/* Pagina aperta: sfondo viola trasparente e testo viola chiaro */
 .nav-link.active {
   color: var(--accent-text);
   background-color: var(--accent-soft);
 }
 
+/* Dimensione delle icone della navigazione; flex-shrink: 0 evita che si schiaccino */
 .nav-icon {
   width: 18px;
   height: 18px;
   flex-shrink: 0;
 }
 
+/* Dimensione delle icone dentro i pulsanti */
 .btn-icon {
   width: 16px;
   height: 16px;
@@ -74,6 +91,7 @@
 }
 
 /* ===== Pagina ===== */
+/* Blocco con titolo e descrizione della pagina aperta */
 .page-intro {
   padding: 20px 20px 0;
 }
@@ -89,12 +107,14 @@
   color: var(--text-muted);
 }
 
+/* Contenuto della pagina: flex: 1 occupa lo spazio libero e spinge il footer in fondo */
 .page-content {
   flex: 1;
   padding: 20px;
 }
 
 /* ===== Footer ===== */
+/* Footer: link a sinistra e copyright a destra; flex-wrap li manda a capo se non c'è spazio */
 .site-footer {
   display: flex;
   flex-wrap: wrap;
@@ -107,6 +127,7 @@
   color: var(--text-muted);
 }
 
+/* Link del footer, grigi e senza sottolineatura */
 .footer-link {
   display: inline-flex;
   align-items: center;
@@ -122,16 +143,19 @@
   color: var(--accent-text);
 }
 
+/* Contorno visibile quando il link viene raggiunto con il tasto Tab */
 .footer-link:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
+/* Piccola freccia del link esterno */
 .footer-external {
   width: 13px;
   height: 13px;
 }
 
+/* Gruppo dei link a sinistra */
 .footer-links {
   display: flex;
   align-items: center;
@@ -142,18 +166,24 @@
   margin: 0;
 }
 
+/* ===== Testi e utilità ===== */
+
+/* Titoli delle sezioni (es. "Saved teams", "Squad A") */
 .section-title {
   margin: 0;
   font-size: 16px;
   font-weight: 600;
 }
 
+/* Testo secondario, in grigio */
 .muted {
   margin: 0;
   font-size: 14px;
   color: var(--text-muted);
 }
 
+/* Nasconde un elemento alla vista ma lo lascia agli screen reader
+   (usato per l'input file e per i testi solo per l'accessibilità) */
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -164,6 +194,7 @@
 }
 
 /* ===== Card ===== */
+/* Superficie di base di schede e riquadri */
 .card {
   background-color: var(--card-bg);
   border: 1px solid var(--border-soft);
@@ -171,6 +202,7 @@
 }
 
 /* ===== Pulsanti ===== */
+/* Base comune a tutti i pulsanti: icona e testo allineati al centro */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -186,11 +218,13 @@
   transition: background 0.2s, color 0.2s, border-color 0.2s;
 }
 
+/* Variante piccola */
 .btn-sm {
   padding: 5px 10px;
   font-size: 13px;
 }
 
+/* Azione principale: viola pieno (es. "New Aniimo", "Confirm team") */
 .btn-primary {
   background-color: var(--accent);
   color: #fff;
@@ -200,6 +234,7 @@
   background-color: var(--accent-hover);
 }
 
+/* Azione normale: sfondo grigio trasparente (es. Import, Download) */
 .btn-secondary {
   background-color: rgba(148, 163, 184, 0.1);
   color: var(--text-main);
@@ -209,6 +244,7 @@
   background-color: rgba(148, 163, 184, 0.18);
 }
 
+/* Pulsante trasparente, per azioni poco importanti (es. Cancel, icone delle schede) */
 .btn-ghost {
   background: transparent;
   color: var(--text-muted);
@@ -219,6 +255,7 @@
   background-color: rgba(148, 163, 184, 0.1);
 }
 
+/* Azione di eliminazione: rosso tenue */
 .btn-danger {
   background-color: var(--danger-soft);
   color: var(--danger-text);
@@ -228,25 +265,30 @@
   background-color: rgba(239, 68, 68, 0.24);
 }
 
+/* Pulsante con solo l'icona: padding uguale su tutti i lati, quindi è quadrato */
 .btn-icon-only {
   padding: 8px;
 }
 
+/* Icona del cestino: diventa rossa al passaggio del mouse */
 .btn-icon-danger:hover {
   color: var(--danger-text);
   background-color: var(--danger-soft);
 }
 
+/* Pulsante disattivato: semitrasparente e con il cursore di divieto */
 .btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
 
+/* Il pulsante disattivato non cambia aspetto al passaggio del mouse */
 .btn:disabled:hover {
   color: inherit;
   background-color: rgba(148, 163, 184, 0.1);
 }
 
+/* Pulsante tratteggiato a tutta larghezza (es. "Add skill") */
 .btn-dashed {
   width: 100%;
   background: transparent;
@@ -259,6 +301,8 @@
   border-color: var(--text-muted);
 }
 
+/* Contorno viola quando un pulsante viene raggiunto con il tasto Tab.
+   :focus-visible lo mostra solo con la tastiera, non con il click del mouse */
 .btn:focus-visible,
 .nav-link:focus-visible,
 .entry-card-new:focus-visible,
@@ -268,6 +312,8 @@
 }
 
 /* ===== Campi ===== */
+/* Stile comune di menu a tendina e campi del form.
+   box-sizing: border-box include padding e bordo nella larghezza del 100% */
 select,
 .entry-form input,
 .entry-form textarea {
@@ -282,16 +328,19 @@ select,
   transition: border-color 0.2s;
 }
 
+/* Il cursore a manina indica che il menu si può aprire */
 select {
   cursor: pointer;
 }
 
+/* Bordo più chiaro al passaggio del mouse */
 select:hover,
 .entry-form input:hover,
 .entry-form textarea:hover {
   border-color: #475569;
 }
 
+/* Campo attivo: il contorno del browser viene sostituito da un bordo viola */
 select:focus,
 .entry-form input:focus,
 .entry-form textarea:focus {
@@ -299,6 +348,7 @@ select:focus,
   border-color: var(--accent);
 }
 
+/* Riga con i due filtri (elemento e ruolo) di uno slot */
 .filter-group {
   display: flex;
   gap: 6px;
@@ -314,11 +364,13 @@ select:focus,
   background-color: var(--card-bg);
 }
 
+/* border-collapse unisce i bordi delle celle in una sola linea */
 table {
   width: 100%;
   border-collapse: collapse;
 }
 
+/* Celle: solo una linea orizzontale tra le righe, niente griglia completa */
 th,
 td {
   padding: 10px 12px;
@@ -328,10 +380,12 @@ td {
   vertical-align: middle;
 }
 
+/* L'ultima riga non ha la linea sotto (c'è già il bordo del contenitore) */
 tbody tr:last-child td {
   border-bottom: none;
 }
 
+/* Intestazioni delle colonne: piccole, maiuscole e grigie */
 th {
   background-color: var(--card-bg-soft);
   color: var(--text-muted);
@@ -347,10 +401,12 @@ th {
   border-top: 1px solid var(--border-color);
 }
 
+/* Scritta "Slot N" */
 .slot-label {
   font-weight: 600;
 }
 
+/* Etichette delle righe (Trait, Skill, Ultimate) in grigio */
 .row-label {
   color: var(--text-muted);
 }
@@ -360,10 +416,12 @@ th {
   min-width: 560px;
 }
 
+/* Larghezza minima dei menu dentro la tabella */
 .squad-table select {
   min-width: 110px;
 }
 
+/* Messaggio mostrato nella tabella quando il database è vuoto */
 .empty-message {
   text-align: center !important;
   padding: 24px !important;
@@ -371,6 +429,8 @@ th {
 }
 
 /* ===== Badge ===== */
+/* Badge dell'elemento: etichetta arrotondata.
+   Ogni classe .elem-* ha sfondo, testo e bordo del colore dell'elemento */
 .element-badge {
   display: inline-block;
   padding: 2px 8px;
@@ -388,6 +448,7 @@ th {
 .elem-light { background-color: rgba(253, 224, 71, 0.15); color: #fef08a; border: 1px solid rgba(250, 204, 21, 0.5); }
 .elem-dark { background-color: rgba(100, 116, 139, 0.15); color: #94a3b8; border: 1px solid rgba(100, 116, 139, 0.5); }
 
+/* Etichetta del ruolo: angoli meno arrotondati, colori per ruolo nelle classi .role-* */
 .role-badge {
   display: inline-block;
   padding: 2px 6px;
@@ -402,6 +463,7 @@ th {
 .role-default { background-color: var(--accent-soft); color: #a5b4fc; }
 
 /* ===== Database ===== */
+/* Barra con ricerca, filtri e azioni; flex-wrap la manda a capo sugli schermi stretti */
 .db-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -410,22 +472,27 @@ th {
   margin-bottom: 12px;
 }
 
+/* I filtri hanno la larghezza del loro contenuto, non il 100% */
 .db-toolbar select {
   width: auto;
 }
 
+/* Pulsanti a destra: margin-left: auto li spinge in fondo alla riga */
 .db-toolbar-actions {
   display: flex;
   gap: 6px;
   margin-left: auto;
 }
 
+/* Campo di ricerca: position relative serve a posizionare l'icona della lente */
 .search-field {
   position: relative;
   flex: 0 1 260px;
   color: var(--text-muted);
 }
 
+/* Lente posizionata dentro il campo, a sinistra e centrata in verticale.
+   pointer-events: none fa passare i click al campo sottostante */
 .search-field .btn-icon {
   position: absolute;
   left: 10px;
@@ -434,6 +501,7 @@ th {
   pointer-events: none;
 }
 
+/* padding-left più grande per lasciare spazio alla lente */
 .search-field input {
   width: 100%;
   box-sizing: border-box;
@@ -455,6 +523,7 @@ th {
   border-color: var(--accent);
 }
 
+/* Riga di riepilogo sotto la barra ("3 Aniimo saved…") */
 .db-summary {
   display: flex;
   align-items: center;
@@ -463,6 +532,7 @@ th {
   font-size: 13px;
 }
 
+/* Pulsante che sembra un link ("Clear filters") */
 .link-btn {
   padding: 0;
   border: none;
@@ -478,12 +548,14 @@ th {
 }
 
 /* Griglia di card */
+/* auto-fill + minmax: crea quante colonne entrano, ognuna larga almeno 220px */
 .entry-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 12px;
 }
 
+/* Scheda di un Aniimo: contenuto in colonna */
 .entry-card {
   display: flex;
   flex-direction: column;
@@ -496,6 +568,7 @@ th {
   border-color: var(--border-color);
 }
 
+/* Nome a sinistra, icone di modifica ed eliminazione a destra */
 .entry-card-header {
   display: flex;
   align-items: flex-start;
@@ -503,6 +576,7 @@ th {
   gap: 8px;
 }
 
+/* overflow-wrap: anywhere manda a capo anche i nomi molto lunghi */
 .entry-card-name {
   margin: 0;
   font-size: 16px;
@@ -510,6 +584,7 @@ th {
   overflow-wrap: anywhere;
 }
 
+/* Margini negativi per allineare le icone all'angolo della scheda */
 .entry-card-actions {
   display: flex;
   gap: 2px;
@@ -520,6 +595,7 @@ th {
   margin-left: 4px;
 }
 
+/* Dettagli su due colonne: etichetta (dt) e valore (dd) */
 .entry-card-details {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -537,6 +613,7 @@ th {
   overflow-wrap: anywhere;
 }
 
+/* Scheda tratteggiata "New Aniimo" in fondo alla griglia */
 .entry-card-new {
   display: flex;
   align-items: center;
@@ -558,6 +635,7 @@ th {
   border-color: var(--accent);
 }
 
+/* Riquadro mostrato quando il database è vuoto */
 .empty-state {
   display: flex;
   flex-direction: column;
@@ -578,6 +656,8 @@ th {
 }
 
 /* ===== Finestra modale ===== */
+/* Sfondo scuro che copre tutta la finestra del browser.
+   position: fixed + inset: 0 lo fissano sui 4 lati; z-index lo mette sopra l'header (50) */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -590,6 +670,7 @@ th {
   background-color: rgba(2, 6, 23, 0.7);
 }
 
+/* La finestra vera e propria, larga al massimo 520px */
 .modal {
   width: 100%;
   max-width: 520px;
@@ -598,6 +679,7 @@ th {
   border-radius: var(--radius-card);
 }
 
+/* Titolo e pulsante di chiusura */
 .modal-header {
   display: flex;
   align-items: center;
@@ -606,16 +688,21 @@ th {
   border-bottom: 1px solid var(--border-soft);
 }
 
+/* Spazio intorno al form dentro la finestra */
 .modal-body .entry-form {
   padding: 16px;
 }
 
+/* ===== Form ===== */
+
+/* Campi del form uno sotto l'altro */
 .entry-form {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
+/* Etichette sopra i campi, in grigio */
 .entry-form label {
   display: flex;
   flex-direction: column;
@@ -626,6 +713,7 @@ th {
   color: var(--text-muted);
 }
 
+/* Riga con più campi affiancati (Element/Role, DMG/Energy/CD) */
 .stats-row {
   display: flex;
   gap: 6px;
@@ -636,6 +724,7 @@ th {
   min-width: 0;
 }
 
+/* Riquadro di un'abilità (trait, skill, ultimate) */
 .ability-fields {
   border: 1px solid var(--border-soft);
   border-radius: var(--radius);
@@ -646,6 +735,7 @@ th {
   gap: 6px;
 }
 
+/* Titolo del riquadro con l'eventuale pulsante Remove */
 .ability-fields legend {
   display: flex;
   align-items: center;
@@ -656,6 +746,7 @@ th {
   color: var(--accent-text);
 }
 
+/* Pulsante "Remove" di una skill */
 .remove-btn {
   padding: 1px 8px;
   border: none;
@@ -667,23 +758,27 @@ th {
   color: var(--danger-text);
 }
 
+/* Nota sui campi obbligatori */
 .form-hint {
   margin: 0;
   font-size: 12px;
   color: var(--text-muted);
 }
 
+/* Messaggio d'errore della validazione */
 .form-error {
   margin: 0;
   font-size: 13px;
   color: var(--danger-text);
 }
 
+/* Pulsanti in fondo al form */
 .form-actions {
   display: flex;
   gap: 8px;
 }
 
+/* Messaggio in un riquadro tratteggiato (nessun risultato, tutti i team salvati) */
 .empty-list {
   padding: 24px;
   text-align: center;
@@ -694,6 +789,7 @@ th {
 }
 
 /* ===== Compare e Raid ===== */
+/* Due colonne affiancate: Compare (Squad A e B) e Raid (builder e team) */
 .side-by-side,
 .raid-layout {
   display: flex;
@@ -701,6 +797,7 @@ th {
   align-items: flex-start;
 }
 
+/* Le due squadre di Compare hanno la stessa larghezza */
 .side-by-side > div {
   flex: 1;
   min-width: 0;
@@ -710,6 +807,7 @@ th {
   margin-bottom: 10px;
 }
 
+/* Nel Raid il builder è largo il doppio della colonna dei team (flex 2 contro 1) */
 .raid-left {
   flex: 2;
   min-width: 0;
@@ -720,6 +818,7 @@ th {
   min-width: 0;
 }
 
+/* Pulsanti e messaggi sotto il builder */
 .raid-actions {
   display: flex;
   align-items: center;
@@ -731,17 +830,20 @@ th {
   margin-bottom: 12px;
 }
 
+/* Riquadro di un team salvato */
 .saved-comp {
   padding: 12px;
   margin-bottom: 12px;
 }
 
+/* Spazio vuoto: trasparente con il bordo tratteggiato */
 .saved-comp.empty {
   background: transparent;
   border-style: dashed;
   border-color: var(--border-color);
 }
 
+/* Titolo del team e icone */
 .saved-comp-header {
   display: flex;
   align-items: center;
@@ -749,6 +851,7 @@ th {
   gap: 8px;
 }
 
+/* Spazio tra l'intestazione e la tabella (il + seleziona l'elemento subito dopo) */
 .saved-comp-header + .table-scroll {
   margin-top: 10px;
 }
@@ -765,6 +868,7 @@ th {
   font-weight: 600;
 }
 
+/* Tabella del riepilogo un po' più scura e compatta */
 .saved-comp .table-scroll {
   background-color: var(--card-bg-soft);
 }
@@ -781,10 +885,12 @@ th {
   outline-offset: 2px;
 }
 
+/* Team aperto nel builder: bordo viola */
 .saved-comp.editing {
   border-color: var(--accent);
 }
 
+/* Etichetta "Editing" */
 .editing-badge {
   padding: 2px 8px;
   border-radius: 6px;
@@ -798,12 +904,14 @@ th {
 
 /* Tablet e schermi stretti: i layout affiancati vanno in colonna */
 @media (max-width: 900px) {
+  /* flex-direction: column mette le colonne una sotto l'altra */
   .side-by-side,
   .raid-layout {
     flex-direction: column;
     align-items: stretch;
   }
 
+  /* Ogni colonna occupa tutta la larghezza */
   .side-by-side > div,
   .raid-left,
   .raid-right {
@@ -821,10 +929,12 @@ th {
     padding: 6px 8px 6px 12px;
   }
 
+  /* Il pulsante del menu compare solo su mobile */
   .site-header .menu-toggle {
     display: inline-flex;
   }
 
+  /* I link diventano un pannello sotto l'header (top: 100%), nascosto finché il menu è chiuso */
   .site-nav {
     display: none;
     position: absolute;
@@ -839,15 +949,18 @@ th {
     box-shadow: 0 12px 24px rgba(2, 6, 23, 0.5);
   }
 
+  /* Con il menu aperto il pannello viene mostrato */
   .site-header.menu-open .site-nav {
     display: flex;
   }
 
+  /* Link più grandi, comodi da toccare con il dito */
   .nav-link {
     padding: 10px 12px;
     font-size: 15px;
   }
 
+  /* Spaziature ridotte */
   .page-intro {
     padding: 16px 12px 0;
   }
@@ -882,16 +995,19 @@ th {
     flex: 1;
   }
 
+  /* La finestra modale usa quasi tutto lo schermo */
   .modal-backdrop {
     padding: 12px 8px;
   }
 
+  /* Celle delle tabelle più compatte */
   th,
   td {
     padding: 8px;
     font-size: 13px;
   }
 
+  /* I pulsanti del form vanno a capo se non c'è spazio */
   .form-actions {
     flex-wrap: wrap;
   }

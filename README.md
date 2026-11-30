@@ -2,7 +2,9 @@
 
 Questa repository contiene il codice sorgente di **Aniimo Squads**, una web app sviluppata in React per i giocatori di **Aniimo**. L'applicazione permette di creare un proprio database di Aniimo, comporre squadre da 4 slot, confrontarle tra loro e preparare fino a 4 team per le battaglie di gruppo. Nasce dalla conversione in React di una pagina HTML/CSS/JS già esistente (Squad Skills UI).
 
-![React 19](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black) ![Vite 8](https://img.shields.io/badge/Vite-8-646CFF?style=flat-square&logo=vite&logoColor=white) ![JavaScript ES6+](https://img.shields.io/badge/JavaScript-ES6%2B-F7DF1E?style=flat-square&logo=javascript&logoColor=black) ![CSS](https://img.shields.io/badge/CSS-1572B6?style=flat-square&logo=css&logoColor=white) ![localStorage](https://img.shields.io/badge/Web_Storage-localStorage-475569?style=flat-square) ![Oxlint](https://img.shields.io/badge/Oxlint-1.94-32F3E9?style=flat-square&logoColor=black) ![Tabler Icons](https://img.shields.io/badge/Tabler_Icons-SVG-206BC4?style=flat-square)
+🌐 **Sito online:** [animo-project.netlify.app](https://animo-project.netlify.app)
+
+![React 19](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black) ![Vite 8](https://img.shields.io/badge/Vite-8-646CFF?style=flat-square&logo=vite&logoColor=white) ![JavaScript ES6+](https://img.shields.io/badge/JavaScript-ES6%2B-F7DF1E?style=flat-square&logo=javascript&logoColor=black) ![CSS](https://img.shields.io/badge/CSS-1572B6?style=flat-square&logo=css&logoColor=white) ![localStorage](https://img.shields.io/badge/Web_Storage-localStorage-475569?style=flat-square) ![Oxlint](https://img.shields.io/badge/Oxlint-1.94-32F3E9?style=flat-square&logoColor=black) ![Tabler Icons](https://img.shields.io/badge/Tabler_Icons-SVG-206BC4?style=flat-square) ![Netlify](https://img.shields.io/badge/Netlify-00C7B7?style=flat-square&logo=netlify&logoColor=white)
 
 ---
 
@@ -44,8 +46,11 @@ L'applicazione è una single-page app in React, divisa in 4 pagine raggiungibili
 - **Web Storage API (`localStorage`)**: Salvataggio dei dati nel browser.
 - **Oxlint 1.94**: Controllo della qualità del codice.
 - **Tabler Icons**: Icone SVG (licenza MIT) inserite direttamente nel componente `NavIcon`, senza librerie da installare.
+- **Netlify**: Hosting del sito, con deploy automatico a ogni push sul ramo `main`.
 
 ## 🚀 Come Eseguire il Progetto Locale
+
+Il sito si può provare anche online, senza installare niente, all'indirizzo [animo-project.netlify.app](https://animo-project.netlify.app). Per eseguirlo sul proprio computer:
 
 1. **Clona il repository**:
    ```bash
@@ -241,6 +246,8 @@ L'applicazione ha un tema scuro, minimale e piatto, senza ombre né gradienti. L
 | Versione | Descrizione |
 | :--- | :--- |
 | **ver. 0.0** | Commit iniziale e impostazione del progetto |
+| **ver. 1.0** | Working site |
+| └─ **ver. 1.0.1** | Minor fix |
 
 ---
 

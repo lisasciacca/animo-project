@@ -1,4 +1,11 @@
-// Nome, icona e descrizione di ogni pagina, usati dall'header e dai pulsanti del Database
+// =============================================================================
+// pagesConfig.js – elenco delle pagine del sito
+// -----------------------------------------------------------------------------
+// Per ogni pagina: id (usato dallo stato currentPage in App.jsx), nome mostrato
+// nell'header, nome dell'icona (definita in NavIcon.jsx) e descrizione mostrata
+// sotto il titolo della pagina.
+// Per cambiare il nome o la descrizione di una pagina basta modificarli qui.
+// =============================================================================
 const PAGES = [
   {
     id: 'page-1',

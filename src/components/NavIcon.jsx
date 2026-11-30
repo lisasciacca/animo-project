@@ -1,4 +1,13 @@
-// Icone del sito (disegni di Tabler Icons, licenza MIT)
+// =============================================================================
+// NavIcon – icone SVG del sito
+// -----------------------------------------------------------------------------
+// I disegni vengono da Tabler Icons (licenza MIT). Invece di installare una
+// libreria, i percorsi SVG delle icone usate sono copiati qui.
+// Uso: <NavIcon name="trash" className="btn-icon" />
+// =============================================================================
+
+// Ogni icona è un array di percorsi SVG: il valore "d" di uno o più elementi <path>.
+// Per aggiungere un'icona basta copiare i suoi percorsi da tabler.io/icons.
 const ICON_PATHS = {
   database: [
     'M12 6m-8 0a8 3 0 1 0 16 0a8 3 0 1 0 -16 0',
@@ -56,7 +65,14 @@ const ICON_PATHS = {
   search: ['M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0', 'M21 21l-6 -6'],
 }
 
+// Props:
+//   - name: nome dell'icona, una delle chiavi di ICON_PATHS
+//   - className: classe CSS che ne decide la dimensione (di default "nav-icon", 18px)
 function NavIcon({ name, className = 'nav-icon' }) {
+  // Le icone Tabler sono disegnate su una griglia 24x24 (viewBox) con linee spesse 2.
+  // stroke="currentColor" fa prendere all'icona il colore del testo intorno,
+  // così cambia colore insieme al pulsante o al link che la contiene.
+  // aria-hidden nasconde l'icona agli screen reader, perché è solo decorativa.
   return (
     <svg
       className={className}
@@ -68,6 +84,7 @@ function NavIcon({ name, className = 'nav-icon' }) {
       strokeLinejoin="round"
       aria-hidden="true"
     >
+      {/* Un <path> per ogni percorso dell'icona; il percorso stesso fa da key */}
       {ICON_PATHS[name].map((d) => (
         <path key={d} d={d} />
       ))}

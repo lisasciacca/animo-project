@@ -8,25 +8,46 @@ import {
   sameId,
 } from '../utils/squad'
 
-// Le righe di uno slot: selettore con filtri, trait, skill e (solo slot 1) ultimate
+// =============================================================================
+// SquadSlot – le righe di uno slot della squadra
+// -----------------------------------------------------------------------------
+// Ogni slot occupa più righe della tabella:
+//   1. selettore dell'Aniimo con i filtri per elemento e ruolo
+//   2. trait
+//   3. skill (2 nello slot 1, 1 negli altri)
+//   4. ultimate (solo nello slot 1)
+// Props:
+//   - slot: dati dello slot (entryId, selectedSkills, filterElement, filterRole)
+//   - slotIndex: posizione dello slot (0 = primo slot)
+//   - entries: tutti gli Aniimo del database
+//   - elements, roles: valori per i menu dei filtri
+//   - onChange: riceve lo slot aggiornato
+// =============================================================================
 function SquadSlot({ slot, slotIndex, entries, elements, roles, onChange }) {
+  // Aniimo che passano i filtri di questo slot
   const filteredEntries = filterEntries(entries, slot.filterElement, slot.filterRole)
 
-  // Se l'entry scelta non passa i filtri, si mostra la prima disponibile
+  // Se l'entry scelta non passa i filtri, si mostra la prima disponibile.
+  // È solo una sicurezza per la visualizzazione: lo stato viene già
+  // corretto in App.jsx (syncSquadsWith) e in handleFilterChange.
   let entry = findEntry(entries, slot.entryId)
   if (!entry || !filteredEntries.some((e) => sameId(e.id, entry.id))) {
     entry = filteredEntries[0] || null
   }
 
   const isFirstSlot = slotIndex === 0
+  // Numero di skill da mostrare: 2 nel primo slot, 1 negli altri
   const skillCount = isFirstSlot ? 2 : 1
   const skillsList = entry?.skills || []
 
+  // Cambio di un filtro (elemento o ruolo)
   function handleFilterChange(type, value) {
+    // Copia dello slot con il filtro cambiato (chiave calcolata in base al tipo di filtro)
     const nextSlot = {
       ...slot,
       [type === 'element' ? 'filterElement' : 'filterRole']: value,
     }
+    // Se l'Aniimo scelto non passa più i filtri, si passa al primo disponibile
     const nextFiltered = filterEntries(entries, nextSlot.filterElement, nextSlot.filterRole)
     if (!nextFiltered.some((e) => sameId(e.id, nextSlot.entryId))) {
       const first = nextFiltered[0] || null
@@ -36,6 +57,7 @@ function SquadSlot({ slot, slotIndex, entries, elements, roles, onChange }) {
     onChange(nextSlot)
   }
 
+  // Cambio dell'Aniimo dal menu a tendina: le skill tornano a quelle di default
   function handleEntryChange(newEntryId) {
     const newEntry = findEntry(entries, newEntryId)
     onChange({
@@ -45,6 +67,7 @@ function SquadSlot({ slot, slotIndex, entries, elements, roles, onChange }) {
     })
   }
 
+  // Cambio di una skill: si copia l'array e si sostituisce solo la posizione scelta
   function handleSkillChange(skillIndex, newSkillId) {
     const selectedSkills = [...slot.selectedSkills]
     selectedSkills[skillIndex] = newSkillId
@@ -52,11 +75,13 @@ function SquadSlot({ slot, slotIndex, entries, elements, roles, onChange }) {
   }
 
   return (
+    // Fragment: le righe finiscono direttamente nel <tbody> di SquadTable
     <>
       {/* 1. Selettore entry con filtri */}
       <tr className="entry-header">
         <td className="slot-label">Slot {slotIndex + 1}</td>
         <td>
+          {/* Filtri per elemento e ruolo: il valore vuoto significa "tutti" */}
           <div className="filter-group">
             <select
               value={slot.filterElement}
@@ -81,6 +106,8 @@ function SquadSlot({ slot, slotIndex, entries, elements, roles, onChange }) {
               ))}
             </select>
           </div>
+          {/* Scelta dell'Aniimo tra quelli filtrati. Il value è sempre una stringa
+              (String(e.id)) perché il <select> lavora solo con stringhe */}
           <select
             value={entry ? String(entry.id) : ''}
             onChange={(e) => handleEntryChange(e.target.value)}
@@ -96,6 +123,8 @@ function SquadSlot({ slot, slotIndex, entries, elements, roles, onChange }) {
             )}
           </select>
         </td>
+        {/* Badge di elemento e ruolo, su tutte e 5 le colonne delle statistiche.
+            Se l'Aniimo non ha un ruolo si mostra "DPS", come nel file originale */}
         <td colSpan={5}>
           {entry && (
             <>
@@ -119,8 +148,10 @@ function SquadSlot({ slot, slotIndex, entries, elements, roles, onChange }) {
         <StatCells item={entry?.trait} />
       </tr>
 
-      {/* 3. Skill */}
+      {/* 3. Skill: Array.from({ length: n }) crea un array di n posizioni,
+          quindi questa parte crea 2 righe nel primo slot e 1 negli altri */}
       {Array.from({ length: skillCount }, (_, sIndex) => {
+        // Skill scelta per questa posizione; se non esiste si usa la prima dell'Aniimo
         const skill =
           skillsList.find((s) => s && sameId(s.id, slot.selectedSkills[sIndex])) ||
           skillsList[0] ||
@@ -129,6 +160,7 @@ function SquadSlot({ slot, slotIndex, entries, elements, roles, onChange }) {
           <tr key={`skill-${sIndex}`}>
             <td className="row-label">Skill {sIndex + 1}</td>
             <td>
+              {/* Menu con tutte le skill dell'Aniimo */}
               <select
                 value={skill ? String(skill.id) : ''}
                 onChange={(e) => handleSkillChange(sIndex, e.target.value)}

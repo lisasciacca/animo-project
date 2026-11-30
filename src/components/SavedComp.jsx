@@ -1,8 +1,21 @@
 import NavIcon from './NavIcon'
 import { findEntry, getElementClass, sameId } from '../utils/squad'
 
-// Riepilogo di una composizione salvata nel Raid Builder
+// =============================================================================
+// SavedComp – riepilogo di un team salvato nella pagina Raid
+// -----------------------------------------------------------------------------
+// Mostra in una tabella compatta gli Aniimo del team con trait, skill e ultimate,
+// e le icone per modificare, sostituire ed eliminare il team.
+// Props:
+//   - comp: il team salvato (array di 4 slot), oppure undefined se lo spazio è vuoto
+//   - index: posizione del team (0 = Team 1)
+//   - entries: tutti gli Aniimo del database
+//   - isEditing: true se questo team è aperto nel builder
+//   - canReplace: true se si può mostrare l'icona di sostituzione
+//   - onEdit, onReplace, onDelete: ricevono la posizione del team
+// =============================================================================
 function SavedComp({ comp, index, entries, isEditing, canReplace, onEdit, onReplace, onDelete }) {
+  // Spazio vuoto: solo il titolo e la scritta "Empty" (bordo tratteggiato, vedi .saved-comp.empty)
   if (!comp) {
     return (
       <div className="card saved-comp empty">
@@ -15,10 +28,13 @@ function SavedComp({ comp, index, entries, isEditing, canReplace, onEdit, onRepl
   }
 
   return (
+    // La classe "editing" evidenzia con un bordo viola il team aperto nel builder
     <div className={`card saved-comp ${isEditing ? 'editing' : ''}`}>
       <div className="saved-comp-header">
         <span className="saved-comp-title">Team {index + 1}</span>
         <div className="saved-comp-actions">
+          {/* Mentre il team è in modifica si mostra l'etichetta "Editing" al posto
+              delle icone di modifica e sostituzione; il cestino resta sempre */}
           {isEditing ? (
             <span className="editing-badge">Editing</span>
           ) : (
@@ -65,10 +81,13 @@ function SavedComp({ comp, index, entries, isEditing, canReplace, onEdit, onRepl
             </tr>
           </thead>
           <tbody>
+            {/* Una riga per ogni slot del team */}
             {comp.map((slot, sIdx) => {
               const entry = findEntry(entries, slot.entryId)
               const isFirst = sIdx === 0
+              // Il primo slot ha 2 skill, gli altri 1 (come nella tabella della squadra)
               const skillCount = isFirst ? 2 : 1
+              // Nomi delle skill scelte; se una skill non si trova si usa la prima dell'Aniimo
               const skillNames = []
               for (let k = 0; k < skillCount; k++) {
                 const sk =
@@ -93,6 +112,7 @@ function SavedComp({ comp, index, entries, isEditing, canReplace, onEdit, onRepl
                   </td>
                   <td>{entry?.trait?.name ?? '-'}</td>
                   <td>{skillNames.join(', ')}</td>
+                  {/* L'ultimate si mostra solo per il primo slot */}
                   <td>{isFirst ? (entry?.ultimate?.name ?? '-') : '-'}</td>
                 </tr>
               )
